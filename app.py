@@ -3,67 +3,71 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 
-# Configuración de la página
+# 1. Configuración de la página
 st.set_page_config(
-    page_title="Mi App Streamlit",
-    page_icon="🚀",
+    page_title="Dashboard de Ventas",
+    page_icon="💰",
     layout="wide"
 )
 
 # Título principal
-st.title("🚀 Mi App Streamlit en Docker")
+st.title("💰 Dashboard de Control de Ventas")
 st.markdown("---")
 
-# Sidebar
-st.sidebar.header("Configuración")
-nombre = st.sidebar.text_input("Tu nombre:", "Usuario")
-edad = st.sidebar.slider("Tu edad:", 1, 100, 25)
+# 2. Sidebar (Barra Lateral)
+st.sidebar.header("Filtros del Negocio")
+tienda = st.sidebar.selectbox("Selecciona la Tienda:", ["Tienda Central", "Tienda Norte", "Tienda Online"])
+descuento = st.sidebar.slider("Porcentaje de Descuento Promedio (%):", 0, 50, 10)
 
-# Contenido principal
+# 3. Contenido principal (2 Columnas)
 col1, col2 = st.columns(2)
 
 with col1:
-    st.header(f"¡Hola {nombre}!")
-    st.write(f"Tienes {edad} años")
+    st.header(f"🏪 Reporte: {tienda}")
+    st.write(f"Aplicando un {descuento}% de descuento promedio para las proyecciones.")
     
-    # Botón interactivo
-    if st.button("Generar datos aleatorios"):
-        st.success("¡Datos generados exitosamente!")
+    # Botón interactivo simple
+    if st.button("🔄 Recalcular Inventario"):
+        st.success("¡Inventario sincronizado correctamente!")
 
 with col2:
-    st.header("📊 Gráfico de ejemplo")
+    st.header("📊 Tendencia de Ventas Semanales")
     
-    # Generar datos aleatorios
+    # Generamos datos simples: 7 días de la semana
+    dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+    ventas_base = [120, 150, 110, 180, 240, 310, 280]
+    
+    # Restamos el descuento de forma matemática simple para modificar el gráfico
+    ventas_finales = [v * (1 - descuento/100) for v in ventas_base]
+    
     data = pd.DataFrame({
-        'x': range(10),
-        'y': np.random.randn(10).cumsum(),
-        'categoria': np.random.choice(['A', 'B', 'C'], 10)
+        'Día': dias,
+        'Monto Vendido ($)': ventas_finales
     })
     
-    # Crear gráfico
-    fig = px.line(data, x='x', y='y', color='categoria', 
-                  title="Datos Aleatorios")
+    # Crear gráfico de barras sencillo
+    fig = px.bar(data, x='Día', y='Monto Vendido ($)', title="Ingresos Estimados por Día", color_discrete_sequence=['#2E7D32'])
     st.plotly_chart(fig, use_container_width=True)
 
-# Métricas
+# 4. Sección de Métricas
 st.markdown("---")
-st.header("📈 Métricas")
+st.header("📈 Indicadores Clave (KPIs)")
 
-col1, col2, col3, col4 = st.columns(4)
-with col1:
-    st.metric("Usuarios", "1,234", "12%")
-with col2:
-    st.metric("Ventas", "$5,678", "-2%")
-with col3:
-    st.metric("Conversión", "3.4%", "0.5%")
-with col4:
-    st.metric("Satisfacción", "4.8/5", "0.2")
+col_m1, col_m2, col_m3, col_m4 = st.columns(4)
+with col_m1:
+    st.metric("Total Ventas", f"${sum(ventas_finales):,.0f}", "+8%")
+with col_m2:
+    st.metric("Ticket Promedio", f"${np.mean(ventas_finales):,.1f}", "1.5%")
+with col_m3:
+    st.metric("Clientes Nuevos", "450", "12%")
+with col_m4:
+    st.metric("Productos en Stock", "1,200", "-5%")
 
-# Tabla de datos
+# 5. Tabla de datos
 st.markdown("---")
-st.header("📋 Tabla de Datos")
-st.dataframe(data, use_container_width=True)
+st.header("📋 Detalle de la Semana")
+st.dataframe(data, use_container_width=True, hide_index=True)
 
 # Footer
 st.markdown("---")
-st.markdown("**Aplicación creada con Streamlit y Docker** 🐳")
+st.markdown("**Panel administrativo simplificado** 💻")
